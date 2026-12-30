@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1500" viewBox="0 0 1200 1500">
+ <title>Midnight film</title>
+ <defs><pattern id="holes" patternUnits="userSpaceOnUse" width="60" height="72"><rect x="14" y="10" width="32" height="44" rx="6" fill="#fff4dc"/></pattern></defs>
+ <path fill="#191a1e" fill-rule="evenodd" d="M0 0H1200V1500H0Z M80 70H1120V1280H80Z"/>
+ <path fill="url(#holes)" d="M0 68h60v1212H0Z M1140 68h60v1212h-60Z"/>
+ <g fill="#ffaf53" font-family="monospace" font-weight="bold" letter-spacing="5">
+  <text x="80" y="48" font-size="28">SALUBONG 400</text>
+  <text x="1120" y="48" text-anchor="end" font-size="28">35 MM　 ▶ 01</text>
+  <text x="600" y="1448" text-anchor="middle" font-size="32">F A M I L Y　 A R C H I V E</text>
+ </g>
+ <text x="600" y="1380" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="86" fill="#fff4dc">A night to remember</text>
+</svg>

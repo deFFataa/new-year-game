@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1500" viewBox="0 0 1200 1500">
+ <title>Love notes</title>
+ <defs>
+ <linearGradient id="pink" x2="0" y2="1"><stop stop-color="#ffdee9"/><stop offset="1" stop-color="#ffb4cb"/></linearGradient>
+ <path id="heart" d="M0 56C-28 30 -77 -2 -55 -38Q-32 -70 0 -35Q32 -70 55 -38C77 -2 28 30 0 56Z" fill="#df3461" stroke="white" stroke-width="7"/>
+ </defs>
+ <path fill="url(#pink)" fill-rule="evenodd" d="M0 0H1200V1500H0Z M60 60H1140V1250H60Z"/>
+ <rect x="26" y="26" width="1148" height="1448" rx="26" fill="none" stroke="#c5456b" stroke-width="4" stroke-dasharray="16 10"/>
+ <rect x="55" y="55" width="1090" height="1200" fill="none" stroke="white" stroke-width="10"/>
+ <use href="#heart" transform="translate(83 72) rotate(-18)"/><use href="#heart" transform="translate(1115 1242) rotate(19)"/>
+ <g fill="#8e1c46" text-anchor="middle">
+ <text x="600" y="1366" font-family="Georgia,serif" font-style="italic" font-weight="bold" font-size="102">With love</text>
+ <text x="600" y="1426" font-family="sans-serif" font-weight="bold" letter-spacing="10" font-size="30">MY FAVORITE PEOPLE</text></g>
+ <use href="#heart" transform="translate(205 1343) rotate(-12) scale(.74)"/><use href="#heart" transform="translate(995 1343) rotate(12) scale(.74)"/>
+</svg>
