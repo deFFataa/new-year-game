@@ -23,6 +23,21 @@ export function points(level: number, fraction: number, double: boolean) {
     (double ? 2 : 1)
   );
 }
+export type QuestionHistory = {
+  kind: string;
+  prompt: string;
+  answer: string;
+  round: number;
+}[];
+const categoryNames = [
+  "fruits",
+  "animals",
+  "vehicles",
+  "foods",
+  "household objects",
+  "musical instruments",
+];
+
 export function puzzle(
   c: Memory,
   round: number,
@@ -30,6 +45,7 @@ export function puzzle(
   mode: Memory["modes"][number],
   prior?: string[],
   photoRound = round,
+  history: QuestionHistory = [],
 ) {
   const level = Math.min(4, c.level + (c.progressive ? round : 0)),
     n = [4, 8, 12, 16, 25][level],
@@ -51,60 +67,133 @@ export function puzzle(
     ]);
   };
   if (mode === modes[0]) {
+    type Candidate = {
+      kind: string;
+      prompt: string;
+      answer: string;
+      pool: string[];
+    };
+    const candidates: Candidate[] = [];
+    const add = (
+      kind: string,
+      prompt: string,
+      answer: string,
+      pool = tiles,
+    ) => {
+      if (new Set(pool.filter((x) => x !== answer)).size >= 3)
+        candidates.push({ kind, prompt, answer, pool });
+    };
     const outside = objects.filter((x) => !tiles.includes(x));
-    const i = Math.floor(Math.random() * tiles.length);
-    switch (q % 6) {
-      case 0:
-        choice("Which object was in the top-left corner?", tiles[0]);
-        break;
-      case 1:
-        choice(
-          "Which object was not shown?",
-          outside[Math.floor(Math.random() * outside.length)],
+    for (const answer of outside)
+      add("absent", "Which object was not shown?", answer);
+    for (const answer of tiles)
+      add("present", "Which object appeared in the grid?", answer, outside);
+    for (let i = 0; i < tiles.length; i++) {
+      const row = Math.floor(i / cols),
+        col = i % cols;
+      add(
+        "coordinate",
+        `What was in row ${row + 1}, column ${col + 1}?`,
+        tiles[i],
+      );
+      const neighbors = [
+        ["left", col > 0 ? i - 1 : -1],
+        ["right", col + 1 < cols ? i + 1 : -1],
+        ["above", i - cols],
+        ["below", i + cols],
+      ] as const;
+      for (const [direction, target] of neighbors) {
+        if (target < 0 || target >= tiles.length) continue;
+        const relation =
+          direction === "left" || direction === "right"
+            ? `${direction} of`
+            : direction;
+        add(
+          direction,
+          `What was immediately ${relation} ${tiles[i]}?`,
+          tiles[target],
         );
-        break;
-      case 2: {
-        const count = tiles.filter((t) => groups[0].includes(t)).length;
-        choice(
-          "How many fruits did you see?",
+      }
+    }
+    for (let row = 0; row < Math.ceil(tiles.length / cols); row++) {
+      const rowTiles = tiles.slice(row * cols, (row + 1) * cols);
+      for (const answer of rowTiles)
+        add(
+          "row",
+          `Which object was in row ${row + 1}?`,
+          answer,
+          objects.filter((x) => !rowTiles.includes(x)),
+        );
+    }
+    for (let col = 0; col < cols; col++) {
+      const colTiles = tiles.filter((_, i) => i % cols === col);
+      for (const answer of colTiles)
+        add(
+          "column",
+          `Which object was in column ${col + 1}?`,
+          answer,
+          objects.filter((x) => !colTiles.includes(x)),
+        );
+    }
+    groups.forEach((group, index) => {
+      const shown = tiles.filter((x) => group.includes(x));
+      // Ask about categories players actually saw, instead of repeated zero counts.
+      if (shown.length) {
+        const count = shown.length;
+        add(
+          "count",
+          `How many ${categoryNames[index]} did you see?`,
           String(count),
           Array.from({ length: 4 }, (_, k) =>
             String(Math.max(0, count - 2) + k),
           ),
         );
-        break;
-      }
-      case 3:
-        choice("Which object was last in the bottom row?", tiles[n - 1]);
-        break;
-      case 4: {
-        const j = i % cols === 0 ? i : i - 1;
-        choice("What was immediately right of " + tiles[j] + "?", tiles[j + 1]);
-        break;
-      }
-      default: {
-        const instruments = tiles.filter((x) => groups[5].includes(x));
-        if (instruments.length === 1)
-          choice(
-            "Which musical instrument was shown?",
-            instruments[0],
-            groups[5],
-          );
-        else
-          choice(
-            "What was in row " +
-              (1 + Math.floor(i / cols)) +
-              ", column " +
-              ((i % cols) + 1) +
-              "?",
-            tiles[i],
+        for (const answer of shown)
+          add(
+            "category",
+            `Which of these ${categoryNames[index]} appeared in the grid?`,
+            answer,
+            group.filter((x) => !tiles.includes(x)),
           );
       }
-    }
+    });
+    // Prefer unused prompts, then balance question families across the whole game.
+    // Within a round, exhaust fresh prompts before repeating any of them.
+    const freshInRound = candidates.filter(
+      (candidate) =>
+        !history.some(
+          (entry) => entry.round === round && entry.prompt === candidate.prompt,
+        ),
+    );
+    const available = freshInRound.length ? freshInRound : candidates;
+    const freshInGame = available.filter(
+      (candidate) =>
+        !history.some((entry) => entry.prompt === candidate.prompt),
+    );
+    const pool = freshInGame.length ? freshInGame : available;
+    const kinds = [...new Set(pool.map((candidate) => candidate.kind))];
+    const uses = (kind: string) =>
+      history.filter((entry) => entry.kind === kind).length;
+    const fewest = Math.min(...kinds.map(uses));
+    const kind = shuffle(kinds.filter((kind) => uses(kind) === fewest))[0];
+    const selected = shuffle(
+      pool.filter((candidate) => candidate.kind === kind),
+    )[0];
+    choice(selected.prompt, selected.answer, selected.pool);
+    history.push({ kind, prompt, answer: selected.answer, round });
   } else if (mode === modes[1]) {
-    const missing = shuffle(tiles)[0];
+    const uses = (tile: string) =>
+      history.filter(
+        (entry) =>
+          entry.kind === "missing" &&
+          entry.round === round &&
+          entry.answer === tile,
+      ).length;
+    const fewest = Math.min(...tiles.map(uses));
+    const missing = shuffle(tiles.filter((tile) => uses(tile) === fewest))[0];
     remaining = tiles.map((t) => (t === missing ? "?" : t));
     choice("Which object is missing?", missing);
+    history.push({ kind: "missing", prompt, answer: missing, round });
   } else if (mode === modes[2] || mode === modes[3]) {
     options = mode === modes[2] ? symbols : Array.from("1234567890");
     tiles = key = Array.from(

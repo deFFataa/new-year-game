@@ -532,6 +532,13 @@ function App() {
                     <h3>Single device</h3>
                   )}
                   <div className="roster">
+                    {!local && (
+                      <p role="status">
+                        {online.length >= 2
+                          ? "Ready to play! Choose Start game above."
+                          : "Two players are enough — join on your phones, then choose Start game."}
+                      </p>
+                    )}
                     <div className="row">
                       <h3 className="row">
                         <UsersRound />

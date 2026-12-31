@@ -1,4 +1,5 @@
 import { PhotoSettings } from "./PhotoSettings";
+import { SavePhoto } from "./SavePhoto";
 import { type OutputSize } from "./layouts";
 import { LayoutPicker } from "./LayoutPicker";
 import { defaultGrid, slotAt, type Grid } from "./layouts";
@@ -32,7 +33,14 @@ import {
   type Frame,
   type Pictures,
 } from "./photoLayout";
-import { useCamera, shotFrom, readImage, download } from "./capture";
+import {
+  useCamera,
+  shotFrom,
+  readImage,
+  canvasFile,
+  canShareFile,
+  downloadFile,
+} from "./capture";
 import "./four-cuts.css";
 
 const colors = {
@@ -125,6 +133,24 @@ function Samples({ color, look }: { color: Color; look: Look }) {
 }
 
 export function Photobooth({ back }: { back: () => void }) {
+  const [savedFile, setSavedFile] = useState<File>();
+  const [saving, setSaving] = useState(false);
+  async function savePhoto(canvas: HTMLCanvasElement, name: string) {
+    setSaving(true);
+    setError("");
+    setSavedFile(undefined);
+    try {
+      const file = await canvasFile(canvas, name);
+      setSavedFile(file);
+      if (!canShareFile(file)) downloadFile(file);
+    } catch {
+      setError(
+        "Could not save this image. Please try again or choose a smaller photo size.",
+      );
+    } finally {
+      setSaving(false);
+    }
+  }
   const [grid, setGrid] = useState(draft.grid);
   const [text, setText] = useState(draft.text);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -192,7 +218,10 @@ export function Photobooth({ back }: { back: () => void }) {
     !!grid.output ||
     settingsOpen ||
     !!pictures.size ||
-    !!frame || grid.cols !== 1 || grid.rows !== 4 || !!grid.merges?.length ||
+    !!frame ||
+    grid.cols !== 1 ||
+    grid.rows !== 4 ||
+    !!grid.merges?.length ||
     editing ||
     selected !== null;
   const native = !!navigator.mediaDevices?.getUserMedia;
@@ -618,9 +647,9 @@ export function Photobooth({ back }: { back: () => void }) {
                     Editable SVG
                   </a>
                   <button
-                    disabled={!printableFrame}
+                    disabled={!printableFrame || saving}
                     onClick={() =>
-                      download(
+                      savePhoto(
                         printableFrame!.art,
                         printableFrame!.name + "-template",
                       )
@@ -793,17 +822,28 @@ export function Photobooth({ back }: { back: () => void }) {
               <div className="cut-row take">
                 <button
                   className="cut-main"
-                  disabled={busy}
-                  onClick={() => download(strip.current!, "Four-cuts-" + date)}
+                  disabled={busy || saving}
+                  onClick={() => savePhoto(strip.current!, "Four-cuts-" + date)}
                 >
                   <Download />
-                  {isStrip ? "Save strip" : "Save grid"}
+                  {saving
+                    ? "Preparing PNG…"
+                    : isStrip
+                      ? "Save strip"
+                      : "Save grid"}
                 </button>
                 <button disabled={busy} onClick={() => window.print()}>
                   <Printer />
                   Print
                 </button>
               </div>
+            )}
+            {savedFile && (
+              <SavePhoto
+                key={savedFile.lastModified}
+                file={savedFile}
+                close={() => setSavedFile(undefined)}
+              />
             )}
             {pictures.size > 0 && (
               <button

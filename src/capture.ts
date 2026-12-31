@@ -17,11 +17,42 @@ export async function readImage(source: File | string) {
   }
 }
 
-export function download(canvas: HTMLCanvasElement, name: string) {
+export function canvasFile(
+  canvas: HTMLCanvasElement,
+  name: string,
+): Promise<File> {
+  return new Promise((resolve, reject) => {
+    canvas.toBlob((blob) => {
+      if (!blob)
+        return reject(
+          new Error("Could not create the PNG. Try a smaller photo size."),
+        );
+      resolve(new File([blob], name + ".png", { type: "image/png" }));
+    }, "image/png");
+  });
+}
+
+export function canShareFile(file: File) {
+  try {
+    return !!navigator.share && !!navigator.canShare?.({ files: [file] });
+  } catch {
+    return false;
+  }
+}
+
+export function downloadFile(file: File) {
+  const url = URL.createObjectURL(file);
   const link = document.createElement("a");
-  link.download = name + ".png";
-  link.href = canvas.toDataURL("image/png");
-  link.click();
+  link.download = file.name;
+  link.href = url;
+  document.body.append(link);
+  try {
+    link.click();
+  } finally {
+    link.remove();
+    // Give Safari time to consume the URL before releasing it.
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  }
 }
 
 // Bound decoded camera and upload sizes to what the output can use.

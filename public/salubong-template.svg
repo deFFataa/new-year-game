@@ -1,37 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1500" viewBox="0 0 1200 1500">
-  <title>Salubong 2027 • Aqua Splash photo frame</title>
-  <!-- Edit the colors, decorations and text. Keep the center transparent. -->
-  <defs>
-    <linearGradient id="border" x2="1" y2="1">
-      <stop stop-color="#b4fff1"/><stop offset=".35" stop-color="#48bfbd"/>
-      <stop offset=".68" stop-color="#108c95"/><stop offset="1" stop-color="#043742"/>
-    </linearGradient>
-    <linearGradient id="gold" x2="0" y2="1">
-      <stop stop-color="#fff9d5"/><stop offset=".55" stop-color="#ffdf89"/><stop offset="1" stop-color="#f5a544"/>
-    </linearGradient>
-    <path id="spark" fill="url(#gold)" d="M0 -44 Q5 -5 34 0 Q5 5 0 44 Q-5 5 -34 0 Q-5 -5 0 -44Z"/>
-    <g id="rays" fill="none" stroke-linecap="round">
-      <path stroke="#fff1a8" stroke-width="5" d="M0 -22V-80 M0 -96V-108 M0 -126v-1"/>
-      <path stroke="#88f6df" stroke-width="4" d="M7 -29L18 -72 M22 -88l1 -4"/>
-    </g>
-    <g id="burst">
-      <use href="#rays"/><use href="#rays" transform="rotate(30)"/><use href="#rays" transform="rotate(60)"/>
-      <use href="#rays" transform="rotate(90)"/><use href="#rays" transform="rotate(120)"/><use href="#rays" transform="rotate(150)"/>
-      <use href="#rays" transform="rotate(180)"/><use href="#rays" transform="rotate(210)"/><use href="#rays" transform="rotate(240)"/>
-      <use href="#rays" transform="rotate(270)"/><use href="#rays" transform="rotate(300)"/><use href="#rays" transform="rotate(330)"/>
-    </g>
-  </defs>
-  <path fill="url(#border)" fill-rule="evenodd" d="M0 0H1200V1500H0Z M100 60H1100Q1140 60 1140 100V1220Q1140 1260 1100 1260H100Q60 1260 60 1220V100Q60 60 100 60Z"/>
-  <path fill="#043742" d="M0 1240Q600 1320 1200 1240V1500H0Z"/>
-  <rect x="48" y="48" width="1104" height="1224" rx="52" fill="none" stroke="url(#gold)" stroke-width="7"/>
-  <rect x="18" y="18" width="1164" height="1464" rx="30" fill="none" stroke="#e2fff7" stroke-width="3"/>
-  <use href="#burst" transform="translate(138 1370) scale(.83)"/>
-  <use href="#burst" transform="translate(1062 1370) scale(.83)"/>
-  <use href="#spark" x="70" y="75"/><use href="#spark" x="1130" y="75"/>
-  <use href="#spark" x="90" y="1220"/><use href="#spark" x="1110" y="1220"/>
-  <use href="#spark" transform="translate(278 1331) scale(.48)"/><use href="#spark" transform="translate(922 1331) scale(.48)"/>
-  <g text-anchor="middle" font-family="Arial, sans-serif" font-weight="bold">
-    <text x="600" y="1342" fill="#a1f7e9" font-size="32" letter-spacing="8">FAMILY GAME NIGHT</text>
-    <text x="600" y="1441" fill="white" font-size="98" letter-spacing="-3">Salubong <tspan fill="url(#gold)">2027</tspan></text>
+  <title>Salubong — butter yellow</title>
+  <desc>Minimal photo frame with a solid background, small editorial lettering, and a transparent photo opening.</desc>
+  <!-- Keep the photo opening transparent when editing this template. -->
+  <path fill="#F4F0CF" fill-rule="evenodd" d="M0 0H1200V1500H0Z M56 64H1144V1276H56Z"/>
+  <g fill="#343829" font-family="Arial, Helvetica, sans-serif">
+    <text x="56" y="40" font-size="16" letter-spacing="3">SALUBONG / 2027</text>
+    <text x="1144" y="40" text-anchor="end" font-size="16" letter-spacing="2">PHOTO / 01</text>
+    <text x="64" y="1380" font-size="57" letter-spacing="-2">hello, new chapter.</text>
+    <text x="64" y="1440" font-size="18" letter-spacing="3">LITTLE MOMENTS, KEPT FOREVER</text>
   </g>
+  <path d="M1080 1330v48m-24-24h48" stroke="#657044" stroke-width="4"/>
 </svg>

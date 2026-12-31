@@ -8,7 +8,7 @@ import {
   type Player,
   type Result,
 } from "./contracts";
-import { points, puzzle, shuffle } from "./memory";
+import { points, puzzle, shuffle, type QuestionHistory } from "./memory";
 export function banker(values: number[], rate: number, cap: number) {
   return Math.min(
     cap,
@@ -47,6 +47,7 @@ function publicId() {
 export class Room {
   players: Player[] = [];
   photoRound = 0;
+  questionHistory: QuestionHistory = [];
   phase: Phase = "lobby";
   turn = 0;
   end = 0;
@@ -96,6 +97,7 @@ export class Room {
     if ("prizes" in c && !candidate)
       throw Error("Select a connected contestant");
     this.photoRound = 0;
+    this.questionHistory = [];
     this.round = this.q = this.pauseAt = this.offer = 0;
     this.answers.clear();
     this.votes.clear();
@@ -134,6 +136,7 @@ export class Room {
       mode,
       this.q ? this.p?.tiles : undefined,
       this.photoRound,
+      this.questionHistory,
     );
     if (!this.q) this.go("intro", 2400);
     else if ([modes[0], modes[1], modes[5]].some((m) => m === mode))

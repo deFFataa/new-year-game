@@ -215,7 +215,33 @@ export function renderLayout(
   }
 
   if (frame) {
-    ctx.drawImage(frame.art, 0, 0, width, height);
+    if (frameTemplates.some((template) => template.src === frame.src)) {
+      // Built-in frames have solid side borders and lettering in the top/footer
+      // bands. Scale each band uniformly so strips don't squeeze the typography.
+      const art = frame.art;
+      const drawBand = (sourceY: number, sourceHeight: number, y: number, h: number) => {
+        const scale = Math.min(width / art.width, h / sourceHeight);
+        const bandWidth = art.width * scale;
+        const bandHeight = sourceHeight * scale;
+        // Extend the solid background into any space around the fitted band.
+        ctx.drawImage(art, 0, sourceY, 1, 1, 0, y, width, h);
+        ctx.drawImage(
+          art, 0, sourceY, art.width, sourceHeight,
+          (width - bandWidth) / 2, y + (h - bandHeight) / 2,
+          bandWidth, bandHeight,
+        );
+      };
+      ctx.drawImage(art, 0, frame.y, frame.x, frame.h,
+        0, box.y, box.x, box.h);
+      ctx.drawImage(art, frame.x + frame.w, frame.y,
+        art.width - frame.x - frame.w, frame.h,
+        box.x + box.w, box.y, width - box.x - box.w, box.h);
+      drawBand(0, frame.y, 0, box.y);
+      drawBand(frame.y + frame.h, art.height - frame.y - frame.h,
+        box.y + box.h, height - box.y - box.h);
+    } else {
+      ctx.drawImage(frame.art, 0, 0, width, height);
+    }
     return;
   }
   ctx.fillStyle = text.color ?? ink;

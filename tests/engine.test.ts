@@ -10,6 +10,17 @@ function setup() {
     b = room.add("B", "🐯");
   return { room, a, b };
 }
+test("both games can start with exactly two connected players and no demos", () => {
+  for (const config of [defaults, brief]) {
+    const { room, a } = setup();
+    room.act("host", "prizes" in config
+      ? { type: "case", config: { ...config, contestant: a.id } }
+      : { type: "memory", config });
+    assert.equal(room.players.length, 2);
+    assert.ok(room.players.every((player) => player.online && !player.demo));
+    assert.equal(room.phase, "prizes" in config ? "choose" : "intro");
+  }
+});
 test("scoring tiers, capped speed bonus and double round", () => {
   assert.deepEqual(
     [0, 1, 2, 3, 4].map((i) => points(i, 0, false)),
@@ -26,16 +37,75 @@ test("all generated options are unique and exactly one matches the grid", () => 
       assert.equal(new Set(p.options).size, 4);
       assert.equal(p.options.filter((x) => x === p.key[0]).length, 1);
       assert.equal(new Set(p.tiles).size, [4, 8, 12, 16, 25][level]);
-      if (q % 6 === 1)
+      const coordinate = p.prompt.match(/row (\d+), column (\d+)/);
+      const row = p.prompt.match(/in row (\d+)\?/);
+      const col = p.prompt.match(/in column (\d+)\?/);
+      const neighbor = p.prompt.match(
+        /immediately (left of|right of|above|below) (.+)\?/,
+      );
+      if (p.prompt === "Which object was not shown?")
         assert.deepEqual(
           p.options.filter((x) => !p.tiles.includes(x)),
           p.key,
         );
-      if (q % 6 === 0) assert.equal(p.key[0], p.tiles[0]);
-      if (q % 6 === 3) assert.equal(p.key[0], p.tiles.at(-1));
-      if (q % 6 === 4) {
-        const i = p.tiles.indexOf(p.key[0]);
-        assert.ok(p.prompt.includes(p.tiles[i - 1]) && i % p.size !== 0);
+      else if (p.prompt === "Which object appeared in the grid?")
+        assert.deepEqual(
+          p.options.filter((x) => p.tiles.includes(x)),
+          p.key,
+        );
+      else if (coordinate)
+        assert.equal(
+          p.key[0],
+          p.tiles[
+            (Number(coordinate[1]) - 1) * p.size + Number(coordinate[2]) - 1
+          ],
+        );
+      else if (row || col) {
+        const matching = p.tiles.filter((_, i) =>
+          row
+            ? Math.floor(i / p.size) === Number(row[1]) - 1
+            : i % p.size === Number(col![1]) - 1,
+        );
+        assert.deepEqual(
+          p.options.filter((x) => matching.includes(x)),
+          p.key,
+        );
+      } else if (neighbor) {
+        const anchor = p.tiles.indexOf(neighbor[2]);
+        const offset = {
+          "left of": -1,
+          "right of": 1,
+          above: -p.size,
+          below: p.size,
+        }[neighbor[1]]!;
+        assert.ok(anchor >= 0);
+        assert.equal(p.key[0], p.tiles[anchor + offset]);
+        if (Math.abs(offset) === 1)
+          assert.equal(
+            Math.floor(anchor / p.size),
+            Math.floor((anchor + offset) / p.size),
+          );
+      } else {
+        const categories = {
+          fruits: Array.from("🍎🍌🍇🍓🍉🍍🍒🥝"),
+          animals: Array.from("🐯🐷🐼🐸🐵🐶🐱🐰"),
+          vehicles: Array.from("🚕🚲🚌🚀🚁🚂🚒🚑"),
+          foods: Array.from("🍔🍕🍟🍩🍰🍪🍜🍤"),
+          "household objects": Array.from("🪑🛏🧺🧹🪴🛋🧸🪞"),
+          "musical instruments": Array.from("🎸🎺🎻🥁🎷🪕🪗🎹"),
+        };
+        const category = Object.entries(categories).find(([name]) =>
+          p.prompt.includes(name),
+        );
+        assert.ok(category, `Unknown question: ${p.prompt}`);
+        const shown = p.tiles.filter((x) => category[1].includes(x));
+        if (p.prompt.startsWith("How many"))
+          assert.equal(p.key[0], String(shown.length));
+        else
+          assert.deepEqual(
+            p.options.filter((x) => shown.includes(x)),
+            p.key,
+          );
       }
       const missing = puzzle({ ...defaults, level }, 0, q, modes[1]);
       assert.deepEqual(
@@ -43,6 +113,62 @@ test("all generated options are unique and exactly one matches the grid", () => 
         missing.key,
       );
     }
+});
+test("object questions vary across rounds without repeating a prompt within a round", () => {
+  for (let level = 0; level < 5; level++) {
+    const { room } = setup();
+    room.start({ ...defaults, level, rounds: 3, questions: 10, auto: false });
+    const prompts = new Map<number, Set<string>>();
+    let steps = 0;
+    while (room.phase !== "finished" && steps++ < 250) {
+      if (room.phase === "answer") {
+        const seen = prompts.get(room.round) ?? new Set<string>();
+        assert.ok(!seen.has(room.p!.prompt), room.p!.prompt);
+        seen.add(room.p!.prompt);
+        prompts.set(room.round, seen);
+      }
+      room.advance();
+    }
+    assert.equal(room.phase, "finished");
+    assert.deepEqual(
+      [...prompts.values()].map((set) => set.size),
+      [10, 10, 10],
+    );
+    assert.ok(
+      new Set(room.questionHistory.map((entry) => entry.kind)).size >= 10,
+    );
+    room.start({ ...defaults });
+    assert.equal(room.questionHistory.length, 1);
+  }
+});
+test("default rounds don't restart the same two-question script", () => {
+  const { room } = setup();
+  room.start({ ...defaults, auto: false });
+  while (room.phase !== "finished") room.advance();
+  assert.equal(
+    new Set(room.questionHistory.map((entry) => entry.prompt)).size,
+    6,
+  );
+  assert.ok(new Set(room.questionHistory.map((entry) => entry.kind)).size >= 5);
+});
+test("missing objects cycle through the board before repeating", () => {
+  const { room } = setup();
+  room.start({
+    ...defaults,
+    modes: [modes[1]],
+    level: 0,
+    questions: 10,
+    rounds: 1,
+  });
+  while (room.phase !== "finished") room.advance();
+  const answers = room.questionHistory.map((entry) => entry.answer);
+  assert.equal(new Set(answers.slice(0, 4)).size, 4);
+  assert.equal(new Set(answers.slice(4, 8)).size, 4);
+  assert.ok(
+    room.p!.tiles.every(
+      (tile) => answers.filter((answer) => answer === tile).length >= 2,
+    ),
+  );
 });
 test("photo and answer keys only appear during their respective phases", () => {
   const { room, a, b } = setup();

@@ -1,12 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1500" viewBox="0 0 1200 1500">
- <title>Midnight film</title>
- <defs><pattern id="holes" patternUnits="userSpaceOnUse" width="60" height="72"><rect x="14" y="10" width="32" height="44" rx="6" fill="#fff4dc"/></pattern></defs>
- <path fill="#191a1e" fill-rule="evenodd" d="M0 0H1200V1500H0Z M80 70H1120V1280H80Z"/>
- <path fill="url(#holes)" d="M0 68h60v1212H0Z M1140 68h60v1212h-60Z"/>
- <g fill="#ffaf53" font-family="monospace" font-weight="bold" letter-spacing="5">
-  <text x="80" y="48" font-size="28">SALUBONG 400</text>
-  <text x="1120" y="48" text-anchor="end" font-size="28">35 MM　 ▶ 01</text>
-  <text x="600" y="1448" text-anchor="middle" font-size="32">F A M I L Y　 A R C H I V E</text>
- </g>
- <text x="600" y="1380" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="86" fill="#fff4dc">A night to remember</text>
+  <title>Film — soft charcoal</title>
+  <desc>Minimal photo frame with a solid background, small editorial lettering, and a transparent photo opening.</desc>
+  <!-- Keep the photo opening transparent when editing this template. -->
+  <path fill="#252525" fill-rule="evenodd" d="M0 0H1200V1500H0Z M56 64H1144V1276H56Z"/>
+  <g fill="#EEECE5" font-family="Arial, Helvetica, sans-serif">
+    <text x="56" y="40" font-size="16" letter-spacing="3">THE EVERYDAY ARCHIVE</text>
+    <text x="1144" y="40" text-anchor="end" font-size="16" letter-spacing="2">PHOTO / 01</text>
+    <text x="64" y="1380" font-size="57" letter-spacing="-2">stay in the moment.</text>
+    <text x="64" y="1440" font-size="18" letter-spacing="3">LITTLE MOMENTS, KEPT FOREVER</text>
+  </g>
+  <circle cx="1080" cy="1354" r="13" fill="#D9EA91"/>
 </svg>

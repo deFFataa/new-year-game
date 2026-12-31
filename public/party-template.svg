@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1500" viewBox="0 0 1200 1500">
- <title>Birthday confetti</title>
- <defs>
- <pattern id="sprinkles" patternUnits="userSpaceOnUse" width="164" height="135">
- <rect width="164" height="135" fill="#4f4095"/>
- <g stroke-width="12" stroke-linecap="round"><path stroke="#ffd664" d="M24 13l12 17M116 74l-13 14"/><path stroke="#ff91bc" d="M85 12l-9 18M26 81l12 10"/><path stroke="#64e9c7" d="M139 40l11 -5M76 116l-15 -6"/></g>
- <circle cx="146" cy="108" r="7" fill="white"/></pattern>
- </defs>
- <path fill="url(#sprinkles)" fill-rule="evenodd" d="M0 0H1200V1500H0Z M70 70H1130V1250H70Z"/>
- <rect x="63" y="63" width="1074" height="1194" rx="5" fill="none" stroke="white" stroke-width="14"/>
- <path d="M92 1310Q600 1250 1108 1310L1088 1440Q600 1480 112 1440Z" fill="#ffda65" stroke="white" stroke-width="8"/>
- <text x="600" y="1401" text-anchor="middle" font-weight="900" font-family="sans-serif" font-size="85" fill="#422776">Happy Birthday!</text>
+  <title>Birthday — muted lavender</title>
+  <desc>Minimal photo frame with a solid background, small editorial lettering, and a transparent photo opening.</desc>
+  <!-- Keep the photo opening transparent when editing this template. -->
+  <path fill="#E4DEF0" fill-rule="evenodd" d="M0 0H1200V1500H0Z M56 64H1144V1276H56Z"/>
+  <g fill="#514364" font-family="Arial, Helvetica, sans-serif">
+    <text x="56" y="40" font-size="16" letter-spacing="3">MAKE A LITTLE WISH</text>
+    <text x="1144" y="40" text-anchor="end" font-size="16" letter-spacing="2">PHOTO / 01</text>
+    <text x="64" y="1380" font-size="57" letter-spacing="-2">another trip around.</text>
+    <text x="64" y="1440" font-size="18" letter-spacing="3">LITTLE MOMENTS, KEPT FOREVER</text>
+  </g>
+  <path d="M1080 1325q0 29 27 29q-27 0-27 29q0-29-27-29q27 0 27-29Z" fill="#84729A"/>
 </svg>
